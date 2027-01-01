@@ -1,0 +1,598 @@
+<!DOCTYPE html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><style>
+body{font-family:Arial;background:#0a2472;color:#fff;margin:0;padding:14px 14px 155px}body.light{background:#eef2ff;color:#10215c}
+h1,h2{text-align:center}.gold{color:#ffd700}.wrap,#app{max-width:420px;margin:auto}
+.card{background:#fff;color:#10215c;padding:16px;border-radius:20px;margin:12px 0}.blue{background:#123a9e;color:#fff;border:1px solid #ffd700}
+input,button,select,textarea{width:100%;padding:11px;margin:5px 0;border-radius:11px;border:1px solid #ccd;box-sizing:border-box}
+button{background:linear-gradient(135deg,#ffd700,#ffaa00);color:#10215c;font-weight:bold;border:0}.ghost{background:#fff}.danger{background:#ffe5e5;color:#c00}
+.tabs,.fontGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fontGrid{grid-template-columns:repeat(4,1fr)}
+.tabs button{background:#123a9e;color:#fff}.tabs .a{background:#ffd700;color:#10215c}.row{display:flex;gap:6px}.row button{width:50px}
+#popup{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#ffd700;color:#10215c;padding:12px;border-radius:14px;font-weight:bold;opacity:0;z-index:99}
+#popup.show{opacity:1}#app,#settingsSection,#debtForm,#extraSection{display:none}.balance{font-size:32px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.day{background:#eef2ff;padding:8px 2px;border-radius:9px;text-align:center;font-size:11px}.done{background:#ffd700}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:70;padding:14px 14px 84px;overflow:auto}.box{background:#fff;color:#10215c;padding:18px;border-radius:22px;max-width:380px;margin:25px auto}
+.nav{display:none;position:fixed;bottom:70px;left:0;right:0;background:#071a55;grid-template-columns:repeat(5,1fr);z-index:90;padding:6px}
+.nav button{background:none;color:#fff;font-size:11px}.nav .plus{background:#ffd700;border-radius:50%;font-size:24px}
+.debt{background:#f4f6ff;padding:12px;border-radius:14px;margin:8px 0;display:flex;gap:8px;align-items:center}
+.circle{width:38px;height:38px;border-radius:50%;background:#123a9e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px}.quick button{border-radius:50%;width:52px;height:52px}
+.bar{background:#dbe3ff;height:12px;border-radius:10px;overflow:hidden}.fill{background:#ffd700;height:100%;width:0%}.small{font-size:12px;opacity:.8}
+.menu{padding:14px 4px;border-bottom:1px solid #e5e8f5;font-size:17px}.drop{display:none;background:#f4f6ff;padding:12px;border-radius:14px;margin:6px 0}
+.guide{line-height:1.5;margin-bottom:18px}.guide h3{font-size:1.3em;margin:4px 0 8px}.guide details{background:#fff;border:1px solid #cfd8f5;border-radius:14px;margin:8px 0}
+.guide summary{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:13px 12px;border-radius:13px;background:#fff;font-weight:bold;cursor:pointer;list-style:none}
+.guide summary::-webkit-details-marker{display:none}.guide summary::after{content:"+";font-size:1.4em;line-height:1}.guide details[open]>summary{background:#123a9e;color:#fff}.guide details[open]>summary::after{content:"−"}
+.guide summary:focus-visible{outline:3px solid #ffaa00;outline-offset:2px}.guide article{padding:16px 12px;border-top:1px solid #dbe3ff}.guide summary+article{border-top:0}
+.guide h4{font-size:1.12em;line-height:1.3;margin:0 0 8px}.guide article div{margin:10px 0 0}.guide ol{margin:2px 0 0;padding-left:22px}.guide li{margin:3px 0}
+.guide .avoid{background:#fff3c4;padding:9px 11px;border-radius:10px}.guide .soon{display:inline-block;background:#e4e8f5;font-size:.72em;padding:3px 8px;border-radius:8px}
+</style></head><body><div id=popup></div>
+<div class=wrap id=auth><p class=small>Save Smart • Pay Debt • 2027 Ready</p>
+<h1>🦋 Laika<span class=gold>Magic</span></h1><p style=text-align:center>Start Your Saving Magic</p>
+<div class=tabs><button id=t1 class=a onclick="up.style.display='block';inn.style.display='none'">Sign Up</button>
+<button id=t2 onclick="up.style.display='none';inn.style.display='block'">Sign In</button></div>
+<div id=up><h2>Create Account</h2>
+<input id=name placeholder="👤 Full Name"><input id=email placeholder="✉️ Email">
+<input id=phone placeholder="📞 Phone"><input id=user placeholder=Username>
+<div class=row><input id=p1 type=password placeholder="🔒 Create Password"><button class=ghost onclick="p1.type=p1.type=='password'?'text':'password';p2.type=p1.type;siPass.type=p1.type">👁️</button></div>
+<div class=row><input id=p2 type=password placeholder="🔒 Confirm Password"><button class=ghost onclick="p2.type=p2.type=='password'?'text':'password';p1.type=p2.type">👁️</button></div>
+<label class=small><input type=checkbox id=terms style=width:auto> I agree to Terms & Privacy</label>
+<button onclick=signUp()>Sign Up →</button></div>
+<div id=inn style=display:none><h2>Welcome Back</h2><p id=found></p>
+<input id=siUser placeholder="Email / Username / Phone">
+<div class=row><input id=siPass type=password placeholder="🔒 Password"><button class=ghost onclick="siPass.type=siPass.type=='password'?'text':'password'">👁️</button></div>
+<button onclick=signIn()>Sign In</button><p style=text-align:center>— OR —</p>
+<div class=tabs><button class=ghost>G Google</button><button class=ghost>🍎 Apple</button></div></div></div>
+
+<div id=app>
+<p><span class=small id=goodText>Good morning,</span><br><b id=hello></b> <span style=float:right>🦋 LaikaMagic 🔔</span></p>
+<div class="card blue"><p><span id=balText>TOTAL BALANCE</span> <span onclick="bal=!bal;dash()">👁️</span></p>
+<div class=balance id=bal></div><p style=color:#7dff9a>▲ +12.4% this month</p><p id=keepText>Keep going, you are doing great!</p></div>
+<div class=card><p id=targetLabel>🚩 MY TARGET</p><h2 style=text-align:left id=targetText></h2>
+<p class=small id=targetDate></p><div class=bar><div class=fill id=fill></div></div><p><b id=pct></b> <span id=savedText></span></p></div>
+<div class=quick><div><button onclick=go("calSection")>+</button><br>Add Money</div>
+<div><button>⬇️</button><br>Withdraw</div><div><button onclick=openTarget()>🎯</button><br>Set Target</div>
+<div><button onclick=go("debtSection")>💳</button><br>My DEBTS</div></div>
+<h3>Quick Actions</h3><div class="card blue"><p>📅 Daily Saving</p><h2 style=text-align:left id=dailyAmt></h2><p class=small id=dailyInfo></p></div>
+<div class=card id=calSection><h2>📅 2027 Calendar</h2><p><b id=daysText></b> Jan 1 — Dec 31, 2027</p>
+<select id=month onchange=renderCal()><option value=0>JANUARY</option><option value=1>FEBRUARY</option><option value=2>MARCH</option><option value=3>APRIL</option><option value=4>MAY</option><option value=5>JUNE</option><option value=6>JULY</option><option value=7>AUGUST</option><option value=8>SEPTEMBER</option><option value=9>OCTOBER</option><option value=10>NOVEMBER</option><option value=11>DECEMBER</option></select>
+<div class=grid id=cal></div><p id=calSummary></p></div>
+<div class=card id=debtSection><h2>My DEBTS 🦋</h2>
+<div class="card blue"><p>TOTAL OWED</p><div class=balance id=debtTotal></div><p id=debtCount></p></div>
+<div id=debtList></div>
+<button class=ghost onclick="debtForm.style.display=debtForm.style.display=='block'?'none':'block'">+ Add New Debt</button>
+<div id=debtForm><input id=dName placeholder=Name><input id=dNote placeholder=Reason><input id=dAmt type=number placeholder=Amount>
+<button onclick=addDebt()>Save Debt</button></div><button onclick=payAll()>Pay All Debts</button></div>
+<button class=ghost onclick="extraSection.style.display=extraSection.style.display=='block'?'none':'block'">⏰ Reminder • 📝 Notes • 🧾 Receipts</button>
+<div id=extraSection><div class=card><h3>⏰ Reminder</h3><input type=time value=19:00><button onclick=alert("Reminder saved")>Save</button></div>
+<div class=card><h3>📝 Notes</h3><textarea id=note></textarea><button onclick=addNote()>Save Note</button><div id=notes></div></div>
+<div class=card><h3>🧾 Receipts</h3><div id=receipts>No receipts</div></div></div>
+
+<div class=card id=settingsSection><h2>Settings 🦋</h2>
+<button class=ghost onclick="settingsSection.style.display='none'">✖ Close</button>
+<p><b id=setName></b><br><span class=small id=setEmail></span></p><h3>APPEARANCE</h3>
+<div class=fontGrid><button class=ghost onclick=setSize(13)>S</button><button class=ghost onclick=setSize(15)>M</button>
+<button onclick=setSize(18)>L</button><button class=ghost onclick=setSize(21)>XL</button></div>
+<div class=fontGrid><button onclick=setFont("Georgia")>Aa Elegant</button><button class=ghost onclick=setFont("Arial")>A Modern</button>
+<button class=ghost onclick=setFont("Times New Roman")>A Classic</button><button class=ghost onclick=setFont("Verdana")>A Rounded</button></div>
+
+<div class=menu onclick=drop("d1")>🔔 Notifications <span style=float:right id=notifState>☑️</span></div>
+<div class=drop id=d1><label><input type=checkbox id=notifCheck checked style=width:auto onchange=setNotif()> Notifications ON</label>
+<input type=time id=notifTime value=19:00><select id=notifFreq><option>Every Day</option><option>Weekdays</option><option>Weekly</option></select>
+<button onclick=alert("Notifications saved "+notifTime.value)>Save</button></div>
+
+<div class=menu onclick=drop("d2")>🌙 Dark Mode <span style=float:right id=darkState>☑️</span></div>
+<div class=drop id=d2><label><input type=checkbox id=darkCheck checked style=width:auto onchange=setDark()> Dark Mode ON</label>
+<p class=small>Untick for Light Mode</p></div>
+
+<div class=menu onclick=drop("d3")>🌐 Language <span id=langState>English</span> ›</div>
+<div class=drop id=d3><select id=langSel onchange=setLang()><option value=en>English</option><option value=sw>Kiswahili</option></select></div>
+
+<div class=menu onclick=drop("d4")>💱 Currency <span id=currState>KES (Ksh)</span> ›</div>
+<div class=drop id=d4><select id=currSel onchange=setCurr()>
+<option value="Ksh|1">KES (Ksh)</option><option value="$|0.0077">USD ($)</option>
+<option value="€|0.0071">EUR (€)</option><option value="UGX|28.5">UGX</option><option value="TZS|19.5">TZS</option></select></div>
+
+<div class=menu onclick=drop("d5")>🛡️ Security & Privacy ›</div>
+<div class=drop id=d5><input id=oldPass type=password placeholder="Old Password">
+<input id=newPass type=password placeholder="New Password"><button onclick=changePass()>Change Password</button>
+<label><input type=checkbox style=width:auto> 👆 Fingerprint / Face ID</label>
+<p class=small>Data stays on your phone.</p></div>
+
+<div class=menu onclick=drop("d6")>❓ Help & Support ›</div>
+<div class=drop id=d6><section class=guide><h3>📖 How to Use Laika Magic</h3>
+<p>Karibu! 🦋 Laika Magic is your saving notebook. You keep the money in your own M-PESA, bank or SACCO, and the app helps you plan it and track it.</p>
+<p><b>Tap a part to open it.</b> New here? Start with 2, then 3, then 5.</p>
+<details><summary><span>1. 🏠 Home</span></summary>
+<article><h4>✍️ Sign Up (first time only)</h4>
+<div><b>💡 What it is for</b><br>Makes your own Laika Magic account on this phone.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>Sign Up</b> at the top.</li><li>Type your full name, email, phone and a username.</li><li>Type a password of 4 or more characters, then type it again.</li><li>Tick <b>I agree to Terms &amp; Privacy</b>.</li><li>Tap <b>Sign Up →</b>.</li></ol></div>
+<div><b>💰 Example</b><br>Wanjiku wants to save Ksh 36,500 this year. She signs up with the username <b>wanjiku</b>.</div>
+<div><b>✨ What happens</b><br>You see “Account created. Sign In now”, and the Sign In page opens.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Forgetting your password. There is no “Forgot password” button, so keep it somewhere safe. Tap 👁️ to check what you typed.</div>
+</article>
+<article><h4>🔑 Sign In</h4>
+<div><b>💡 What it is for</b><br>Opens your account each time you come back.</div>
+<div><b>👉 What to do</b><ol><li>Type your email, username or phone.</li><li>Type your password.</li><li>Tap <b>Sign In</b>.</li></ol></div>
+<div><b>💰 Example</b><br>Wanjiku saved Ksh 240 last time. She signs in and the Ksh 240 is still there.</div>
+<div><b>✨ What happens</b><br>A butterfly card says “You are Doing Amazing!”. Tap <b>Keep Saving</b> to go to your calendar, or <b>Maybe Later</b> to stay on Home.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Using a different phone or browser. Your account lives only on the phone and browser where you signed up. The <b>G Google</b> and <b>🍎 Apple</b> buttons do not work yet.</div>
+</article>
+<article><h4>🧭 Bottom menu</h4>
+<div><b>💡 What it is for</b><br>Five buttons that take you around the app. They stay on the screen all the time.</div>
+<div><b>👉 What to do</b><ol><li><b>🏠 Home</b>: back to the top.</li><li><b>📊 Progress</b>: your saving calendar.</li><li><b>+</b> (yellow): set your target.</li><li><b>💳 Debts</b>: money you owe.</li><li><b>⚙️ Settings</b>: change how the app looks and works.</li></ol></div>
+<div><b>💰 Example</b><br>You sent Ksh 80 to your savings? Tap <b>📊 Progress</b> to record it.</div>
+<div><b>✨ What happens</b><br>The app slides to the part you picked.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking the yellow <b>+</b> adds money. It opens Set My Target. To record money, use <b>📊 Progress</b>.</div>
+</article>
+<article><h4>👁️ TOTAL BALANCE</h4>
+<div><b>💡 What it is for</b><br>Shows all the money you have recorded as saved.</div>
+<div><b>👉 What to do</b><ol><li>Tap the 👁️ next to TOTAL BALANCE to show the amount.</li><li>Tap 👁️ again to hide it.</li></ol></div>
+<div><b>💰 Example</b><br>Hidden, it looks like <b>Ksh ••••••</b>. After you tap, it shows <b>Ksh 240</b>.</div>
+<div><b>✨ What happens</b><br>Only the big number hides or shows. Your savings do not change.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking everything is hidden in a matatu. The MY TARGET card below still shows your savings. Also, the green “+12.4% this month” is only a sample and never changes.</div>
+</article>
+<article><h4>🚩 MY TARGET card</h4>
+<div><b>💡 What it is for</b><br>Shows your goal, and how far you have reached.</div>
+<div><b>👉 What to do</b><ol><li>Look at the big number: that is your target.</li><li>Look at the yellow bar: it grows as you save.</li><li>Nothing to tap here.</li></ol></div>
+<div><b>💰 Example</b><br>“1% Ksh 240 saved of Ksh 36,500”.</div>
+<div><b>✨ What happens</b><br>It updates by itself each time you tick a day.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Worrying when it says 0% in the first days. Small savings take a few days to reach 1%.</div>
+</article>
+<article><h4>➕ Add Money</h4>
+<div><b>💡 What it is for</b><br>A shortcut to the calendar where you record savings.</div>
+<div><b>👉 What to do</b><ol><li>Tap the round <b>+</b> above “Add Money”.</li><li>Tap a day on the calendar.</li></ol></div>
+<div><b>💰 Example</b><br>You saved Ksh 80 today. Tap <b>+</b>, then tap the day showing 80.</div>
+<div><b>✨ What happens</b><br>The app slides down to the 2027 Calendar.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Waiting for an M-PESA PIN request. Laika Magic does not move money. Send the money with M-PESA first, then record it here.</div>
+</article>
+<article><h4>⬇️ Withdraw <span class=soon>Not working yet</span></h4>
+<div><b>💡 What it is for</b><br>Meant for taking money out of your savings.</div>
+<div><b>👉 What to do</b><br>Nothing to do here for now.</div>
+<div><b>💰 Example</b><br>Need Ksh 500 from your savings? Take it from the place you keep it, such as your bank, SACCO or M-Shwari.</div>
+<div><b>✨ What happens</b><br>Nothing happens when you tap it.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Tapping it again and again. Your money is not inside this app.</div>
+</article>
+<article><h4>💳 My DEBTS: add a debt</h4>
+<div><b>💡 What it is for</b><br>A list of the people and places you owe.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>💳 My DEBTS</b>.</li><li>Tap <b>+ Add New Debt</b>.</li><li>Type the name, the reason and the amount.</li><li>Tap <b>Save Debt</b>.</li></ol></div>
+<div><b>💰 Example</b><br>Name: Mama Mboga. Reason: Vegetables. Amount: 800.</div>
+<div><b>✨ What happens</b><br>The debt joins your list, and TOTAL OWED goes up by Ksh 800.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Leaving the four sample debts there. A new app starts with Ksh 38,500 of pretend debts. Delete them first so that your total is true.</div>
+</article>
+<article><h4>✅ My DEBTS: Pay and Pay All Debts</h4>
+<div><b>💡 What it is for</b><br>Marks a debt as finished.</div>
+<div><b>👉 What to do</b><ol><li>Pay the person first, by cash or M-PESA.</li><li>Tap <b>Pay</b> next to their name.</li><li>Finished with everybody? Tap <b>Pay All Debts</b>.</li></ol></div>
+<div><b>💰 Example</b><br>You owe Ksh 38,500. You clear Ksh 5,000 and tap <b>Pay</b>. TOTAL OWED becomes Ksh 33,500.</div>
+<div><b>✨ What happens</b><br>The debt says <b>PAID</b> and leaves the total.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Tapping <b>Pay All Debts</b> by mistake. It marks every debt PAID at once, without asking, and you cannot undo it. It does not send any money.</div>
+</article>
+<article><h4>🗑️ My DEBTS: Delete</h4>
+<div><b>💡 What it is for</b><br>Removes a debt from your list completely.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🗑️ Delete</b> next to the debt.</li><li>Tap <b>OK</b> if you are sure, or <b>Cancel</b> to keep it.</li></ol></div>
+<div><b>💰 Example</b><br>Delete the sample “Brian Otieno, Ksh 15,000” because it is not yours.</div>
+<div><b>✨ What happens</b><br>The debt disappears for good. If it was not paid, the total goes down too.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Deleting a real debt you still owe. You would have to type it in again.</div>
+</article>
+<article><h4>📝 Notes</h4>
+<div><b>💡 What it is for</b><br>A small place to write a thought about your money.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>⏰ Reminder • 📝 Notes • 🧾 Receipts</b>.</li><li>Type in the Notes box.</li><li>Tap <b>Save Note</b>.</li></ol></div>
+<div><b>💰 Example</b><br>“Chama money, Ksh 1,000, due on Friday”.</div>
+<div><b>✨ What happens</b><br>Your note appears under the box.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Keeping important things here. Notes disappear when you log out, refresh or close the app. Write those ones on paper too.</div>
+</article>
+<article><h4>⏰ Reminder <span class=soon>Not working yet</span></h4>
+<div><b>💡 What it is for</b><br>Meant to remind you to save each day.</div>
+<div><b>👉 What to do</b><br>Use your phone’s own alarm for now.</div>
+<div><b>💰 Example</b><br>Set a phone alarm for 7:00 pm called “Save Ksh 100”.</div>
+<div><b>✨ What happens</b><br>You can pick a time here, but <b>Save</b> does nothing and no alarm will ring.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Trusting this reminder and missing your saving day.</div>
+</article>
+<article><h4>🔔 Bell at the top <span class=soon>Not working yet</span></h4>
+<div><b>💡 What it is for</b><br>A picture beside the LaikaMagic name.</div>
+<div><b>👉 What to do</b><br>Nothing to do here for now.</div>
+<div><b>💰 Example</b><br>To see your Ksh 240 saved, look at the MY TARGET card and not the bell.</div>
+<div><b>✨ What happens</b><br>Nothing happens when you tap it.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Mixing it up with <b>🔔 Notifications</b> inside Settings.</div>
+</article>
+</details>
+<details><summary><span>2. 🎯 Set My Target</span></summary>
+<article><h4>🎯 Open Set My Target</h4>
+<div><b>💡 What it is for</b><br>The page where you tell the app what you are saving for.</div>
+<div><b>👉 What to do</b><ol><li>On Home, tap <b>🎯 Set Target</b>.</li><li>Or tap the yellow <b>+</b> in the bottom menu. Both open the same page.</li></ol></div>
+<div><b>💰 Example</b><br>A new app starts with a target of Ksh 500,000. Change it to one that fits you, like Ksh 36,500.</div>
+<div><b>✨ What happens</b><br>The “Set My Target 🦋” page opens on top of Home.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Keeping the Ksh 500,000 that came with the app. It asks for about Ksh 1,374 a day!</div>
+</article>
+<article><h4>🏷️ Goal name</h4>
+<div><b>💡 What it is for</b><br>Gives your dream a name. It is the first box.</div>
+<div><b>👉 What to do</b><ol><li>Tap the box that says “My 2027 Goal”.</li><li>Clear it, and type your own goal.</li></ol></div>
+<div><b>💰 Example</b><br>“School fees”, for Ksh 36,500.</div>
+<div><b>✨ What happens</b><br>After you save, the name shows under your target on Home.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Typing money here. The amount goes in the next box.</div>
+</article>
+<article><h4>🗓️ Goal date</h4>
+<div><b>💡 What it is for</b><br>Shows the day you hope to finish.</div>
+<div><b>👉 What to do</b><ol><li>Tap the date box under Days.</li><li>Choose your finish date.</li></ol></div>
+<div><b>💰 Example</b><br>31 December 2027, for Ksh 36,500.</div>
+<div><b>✨ What happens</b><br>After you save, the date shows beside your goal name on Home.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking the date changes your daily amount. It does not. Only <b>Target Amount</b> and <b>Days</b> do that. The date also goes back to 31 December each time you restart the app, so check it before you save.</div>
+</article>
+<article><h4>💾 Save My Target</h4>
+<div><b>💡 What it is for</b><br>Keeps your target and builds your saving calendar.</div>
+<div><b>👉 What to do</b><ol><li>Check that you see <b>✅ Perfect</b>.</li><li>Tap <b>Save My Target</b>.</li><li>Tap <b>OK</b> on the “Saved” message.</li></ol></div>
+<div><b>💰 Example</b><br>Save Ksh 36,500 for 365 days. Home now shows <b>Ksh 36,500</b>.</div>
+<div><b>✨ What happens</b><br>Home and the calendar change to your new plan, starting at 0%.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Saving again just to look. Every save clears all your golden days, even when you change nothing. Only looking? Tap <b>Cancel</b>.</div>
+</article>
+<article><h4>✖️ Cancel</h4>
+<div><b>💡 What it is for</b><br>Closes the page without saving.</div>
+<div><b>👉 What to do</b><br>Tap <b>Cancel</b> at the bottom of the page.</div>
+<div><b>💰 Example</b><br>You typed 73,000 but changed your mind. Tap Cancel and your Ksh 36,500 stays.</div>
+<div><b>✨ What happens</b><br>You go back to Home and nothing changes.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Tapping Cancel after the “Tap Auto Calculate” message. Fix the numbers and save first.</div>
+</article>
+</details>
+<details><summary><span>3. 💰 Entering amount and days</span></summary>
+<article><h4>💵 Target Amount</h4>
+<div><b>💡 What it is for</b><br>The full amount you want to have at the end.</div>
+<div><b>👉 What to do</b><ol><li>Tap the box under <b>Target Amount</b>.</li><li>Clear the old number.</li><li>Type only digits.</li></ol></div>
+<div><b>💰 Example</b><br>For Ksh 36,500, type <b>36500</b>.</div>
+<div><b>✨ What happens</b><br>The Daily Calculator works out a new daily amount straight away.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Typing “Ksh” or a comma, or leaving the box empty. Always type in Kenya shillings, even if you chose another currency in Settings.</div>
+</article>
+<article><h4>🔢 Days</h4>
+<div><b>💡 What it is for</b><br>How many days you will save for.</div>
+<div><b>👉 What to do</b><ol><li>Tap the box under <b>Days</b>.</li><li>Type a number from 1 to 365.</li></ol></div>
+<div><b>💰 Example</b><br>Ksh 6,000 in <b>30</b> days is about Ksh 200 a day. Ksh 36,500 in <b>365</b> days is about Ksh 100 a day.</div>
+<div><b>✨ What happens</b><br>More days means less money each day. Fewer days means more money each day.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Typing more than 365. The calendar is only for 2027, so extra days get mixed up. Also, do not type months: for 3 months, type 90.</div>
+</article>
+<article><h4>✨ Daily Calculator</h4>
+<div><b>💡 What it is for</b><br>Does the maths for you: Average, Least and Highest.</div>
+<div><b>👉 What to do</b><ol><li><b>Average</b>: target divided by days.</li><li><b>✅ Least</b>: the smallest amount for one day.</li><li><b>📈 Highest</b>: the biggest amount for one day.</li><li>Happy with them? Leave them as they are.</li></ol></div>
+<div><b>💰 Example</b><br>Ksh 36,500 for 365 days: Average <b>Ksh 100</b>, Least <b>Ksh 70</b>, Highest <b>Ksh 130</b>.</div>
+<div><b>✨ What happens</b><br>You see <b>✅ Perfect</b> when the plan works, or <b>❌ Adjust</b> when it cannot reach your target.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Making Highest too small. With Highest at Ksh 90, you can never reach an average of Ksh 100, so you get ❌ Adjust.</div>
+</article>
+<article><h4>🪄 Auto Calculate</h4>
+<div><b>💡 What it is for</b><br>Fixes Least and Highest for you.</div>
+<div><b>👉 What to do</b><ol><li>Type your amount and days first.</li><li>Tap <b>✨ Auto Calculate</b>.</li></ol></div>
+<div><b>💰 Example</b><br>You changed Highest to 90 and got ❌ Adjust. One tap brings back Ksh 70 and Ksh 130.</div>
+<div><b>✨ What happens</b><br>Least and Highest are filled in again, and you see ✅ Perfect.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Using a target that is too tiny. Ksh 200 for 365 days is less than one shilling a day, so it stays on ❌ Adjust. Raise the amount or use fewer days.</div>
+</article>
+</details>
+<details><summary><span>4. 📅 Your daily saving amount</span></summary>
+<article><h4>📅 Daily Saving card</h4>
+<div><b>💡 What it is for</b><br>Shows your first day’s amount and the range for your plan.</div>
+<div><b>👉 What to do</b><ol><li>On Home, look under <b>Quick Actions</b>.</li><li>Read the small line below it: Least, Average, Highest.</li><li>Nothing to tap here.</li></ol></div>
+<div><b>💰 Example</b><br>For Ksh 36,500 in 365 days: big number <b>Ksh 80</b>, then “Least Ksh 70 • Average Ksh 100 • Highest Ksh 130”.</div>
+<div><b>✨ What happens</b><br>It changes only when you save a new target.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking the big number is for today. It is always for the first day, 1 January. For any other day, look at the calendar.</div>
+</article>
+<article><h4>🎲 Why each day is different</h4>
+<div><b>💡 What it is for</b><br>Some days are light and some are heavier, so that saving fits real life.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>📊 Progress</b>.</li><li>Find your day. The top number is the date, and the number under it is the amount.</li></ol></div>
+<div><b>💰 Example</b><br>1 January is Ksh 80, 4 January is Ksh 103, and 5 January is Ksh 130.</div>
+<div><b>✨ What happens</b><br>If you tick every day, all the amounts add up to exactly Ksh 36,500.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Sending Ksh 100 every day because that is the average. Send the amount written on the day.</div>
+</article>
+<article><h4>🌅 Starting late in the year</h4>
+<div><b>💡 What it is for</b><br>Your calendar always starts on 1 January 2027, whichever day you begin.</div>
+<div><b>👉 What to do</b><ol><li>Choose how many days you want to save.</li><li>Start with the first box, then take the next box each time you save.</li></ol></div>
+<div><b>💰 Example</b><br>It is March and you want Ksh 6,000 in 30 days. Your 30 boxes are 1 to 30 January. Use one box a day.</div>
+<div><b>✨ What happens</b><br>Every box you tick counts, whatever the real date is.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Looking for your boxes in March and seeing an empty calendar. Choose <b>JANUARY</b>.</div>
+</article>
+</details>
+<details><summary><span>5. 📈 Progress: how to record and track savings</span></summary>
+<article><h4>🗓️ Choose the month</h4>
+<div><b>💡 What it is for</b><br>Shows the saving days for one month at a time.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>📊 Progress</b>.</li><li>Tap the box with the month name.</li><li>Choose your month.</li></ol></div>
+<div><b>💰 Example</b><br>Choose <b>FEBRUARY</b> to see what to save next month, perhaps Ksh 90 or Ksh 120 a day.</div>
+<div><b>✨ What happens</b><br>The days and amounts for that month appear.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Ticking the wrong month. The app always opens on JANUARY, so check the month first.</div>
+</article>
+<article><h4>✅ Record a day’s saving</h4>
+<div><b>💡 What it is for</b><br>This is the heart of the app! It proves that you really saved.</div>
+<div><b>👉 What to do</b><ol><li>Send the day’s amount to your own savings with M-PESA.</li><li>Copy the M-PESA message.</li><li>Tap <b>📊 Progress</b>, then tap the day.</li><li>Paste the message in the box.</li><li>Tap <b>OK</b>.</li></ol></div>
+<div><b>💰 Example</b><br>1 January says 80. Send <b>Ksh 80</b>, then paste “TAB12CD34E Confirmed. Ksh80.00 sent to…”.</div>
+<div><b>✨ What happens</b><br>The day turns golden with a ✓, and Ksh 80 joins your savings.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Pasting a message without the word <b>Confirmed</b>. You will see “No message no tick”. Never type your M-PESA PIN here.</div>
+</article>
+<article><h4>🟡 Golden days</h4>
+<div><b>💡 What it is for</b><br>A golden day with a ✓ is a day you have already recorded.</div>
+<div><b>👉 What to do</b><ol><li>Look for the days that are not golden.</li><li>Tap only those ones.</li></ol></div>
+<div><b>💰 Example</b><br>1 January is golden with Ksh 80. Next, tap 2 January, which is also Ksh 80.</div>
+<div><b>✨ What happens</b><br>You always know which day comes next.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Recording a golden day again. The app counts it twice: your Ksh 80 becomes Ksh 160, and there is no undo button.</div>
+</article>
+<article><h4>💯 Send the exact amount</h4>
+<div><b>💡 What it is for</b><br>The app adds the amount written on the day, not the amount in your message.</div>
+<div><b>👉 What to do</b><ol><li>Read the amount on the day.</li><li>Send exactly that amount.</li></ol></div>
+<div><b>💰 Example</b><br>The day says Ksh 80 but you sent Ksh 50. The app still adds Ksh 80.</div>
+<div><b>✨ What happens</b><br>When you send the exact amount, the app and your real savings match.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Sending less and ticking anyway. Your app will show money that you do not have.</div>
+</article>
+<article><h4>📊 See how far you have come</h4>
+<div><b>💡 What it is for</b><br>Shows your days, your money and your percentage.</div>
+<div><b>👉 What to do</b><ol><li>Look at the line under the calendar.</li><li>Tap <b>🏠 Home</b> to see the yellow bar.</li></ol></div>
+<div><b>💰 Example</b><br>After three days: “3 days saved Ksh 240”, and Home says 1%.</div>
+<div><b>✨ What happens</b><br>Both update as soon as you tick a day.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking this is your bank balance. It is your record. Your real money is where you sent it.</div>
+</article>
+<article><h4>🧾 Receipts</h4>
+<div><b>💡 What it is for</b><br>Shows the M-PESA messages you have pasted.</div>
+<div><b>👉 What to do</b><ol><li>On Home, tap <b>⏰ Reminder • 📝 Notes • 🧾 Receipts</b>.</li><li>Scroll to Receipts.</li></ol></div>
+<div><b>💰 Example</b><br>“Day 1 TAB12CD34E Confirmed. Ksh80.00 sent to…”.</div>
+<div><b>✨ What happens</b><br>You see the messages from this visit only.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Deleting your M-PESA messages. Receipts here are cleared when you log out, refresh or close the app. Your golden days stay.</div>
+</article>
+</details>
+<details><summary><span>6. ⚙️ Settings: every setting explained</span></summary>
+<article><h4>⚙️ Open and close Settings</h4>
+<div><b>💡 What it is for</b><br>The place to change how the app looks and works.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>⚙️ Settings</b> in the bottom menu.</li><li>Tap any line to open it, and tap it again to close it.</li><li>Tap <b>✖ Close</b> or <b>🏠 Home</b> when you finish.</li></ol></div>
+<div><b>💰 Example</b><br>Want to see your Ksh 36,500 target in dollars? Start here, then tap 💱 Currency.</div>
+<div><b>✨ What happens</b><br>Your name and email show at the top, with all the settings below.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Trying to change your name here. It only shows the details you signed up with.</div>
+</article>
+<article><h4>🔠 Text size: S, M, L, XL</h4>
+<div><b>💡 What it is for</b><br>Makes the words smaller or bigger.</div>
+<div><b>👉 What to do</b><br>Under APPEARANCE, tap <b>S</b>, <b>M</b>, <b>L</b> or <b>XL</b>.</div>
+<div><b>💰 Example</b><br>“Ksh 36,500 saved” is hard to read? Tap <b>XL</b>.</div>
+<div><b>✨ What happens</b><br>Most words change size straight away. Buttons stay the same.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Expecting it to stay. It goes back to normal when you log out or refresh.</div>
+</article>
+<article><h4>🖋️ Letter style</h4>
+<div><b>💡 What it is for</b><br>Changes the shape of the letters.</div>
+<div><b>👉 What to do</b><br>Tap <b>Aa Elegant</b>, <b>A Modern</b> or <b>A Rounded</b>.</div>
+<div><b>💰 Example</b><br>Tap <b>A Rounded</b> and see if “Ksh 36,500” is easier to read.</div>
+<div><b>✨ What happens</b><br>The letters change straight away.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Tapping <b>A Classic</b>. It does not work yet. Your choice also goes back to normal when you log out or refresh.</div>
+</article>
+<article><h4>🔔 Notifications</h4>
+<div><b>💡 What it is for</b><br>Turns the yellow cheering messages on or off.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🔔 Notifications</b>.</li><li>Untick <b>Notifications ON</b> to stop them, or tick it to bring them back.</li></ol></div>
+<div><b>💰 Example</b><br>While you plan your Ksh 36,500, “Small coins big magic” pops up every 15 seconds. Too much? Untick it.</div>
+<div><b>✨ What happens</b><br>You see “Notifications ON” or “Notifications OFF”.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Setting a time and waiting for an alert. The time, the “Every Day” list and <b>Save</b> here do not work yet. Use your phone alarm.</div>
+</article>
+<article><h4>🌙 Dark Mode</h4>
+<div><b>💡 What it is for</b><br>Changes between a dark blue screen and a light one.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🌙 Dark Mode</b>.</li><li>Untick for light, tick for dark.</li></ol></div>
+<div><b>💰 Example</b><br>In bright sun and cannot see your Ksh 240? Try light.</div>
+<div><b>✨ What happens</b><br>The background changes straight away.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Expecting it to stay. It goes back to dark when you log out or refresh.</div>
+</article>
+<article><h4>🌐 Language</h4>
+<div><b>💡 What it is for</b><br>Changes a few words on Home to Kiswahili.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🌐 Language</b>.</li><li>Choose <b>Kiswahili</b> or <b>English</b>.</li></ol></div>
+<div><b>💰 Example</b><br>“MY TARGET” becomes “LENGO LANGU”. Your Ksh 36,500 stays the same.</div>
+<div><b>✨ What happens</b><br>The greeting, balance title, cheering line and target title change.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking it is broken because other words stay in English. Only those four change for now.</div>
+</article>
+<article><h4>💱 Currency</h4>
+<div><b>💡 What it is for</b><br>Shows your money in another currency.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>💱 Currency</b>.</li><li>Choose KES, USD, EUR, UGX or TZS.</li></ol></div>
+<div><b>💰 Example</b><br>Ksh 36,500 shows as about <b>$ 281</b>.</div>
+<div><b>✨ What happens</b><br>Every amount in the app is shown in that currency.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Using it to exchange real money. The rates are fixed inside the app and may not match today’s rate. For daily saving, stay on <b>KES (Ksh)</b>.</div>
+</article>
+<article><h4>🛡️ Security &amp; Privacy: change password</h4>
+<div><b>💡 What it is for</b><br>Gives your account a new password.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🛡️ Security &amp; Privacy</b>.</li><li>Type your old password.</li><li>Type a new one with 4 or more characters.</li><li>Tap <b>Change Password</b>.</li></ol></div>
+<div><b>💰 Example</b><br>Saving Ksh 36,500 and a friend saw your password? Change it today.</div>
+<div><b>✨ What happens</b><br>You see “Password changed”. Use the new one next time.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Using your M-PESA PIN as your password. Keep them different.</div>
+</article>
+<article><h4>👆 Fingerprint / Face ID <span class=soon>Not working yet</span></h4>
+<div><b>💡 What it is for</b><br>Meant to open the app with your finger or face.</div>
+<div><b>👉 What to do</b><br>Leave it alone for now, and use your password.</div>
+<div><b>💰 Example</b><br>To see your Ksh 240, type your password as usual.</div>
+<div><b>✨ What happens</b><br>You can tick the box, but nothing changes.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Ticking it and then forgetting your password. You still need the password.</div>
+</article>
+<article><h4>❓ Help &amp; Support</h4>
+<div><b>💡 What it is for</b><br>Opens this guide.</div>
+<div><b>👉 What to do</b><br>Tap <b>❓ Help &amp; Support</b>.</div>
+<div><b>💰 Example</b><br>Not sure how to record Ksh 80? Open part 5 of this guide.</div>
+<div><b>✨ What happens</b><br>The guide, quick answers and a message box open.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Scrolling too fast. Open one part at a time.</div>
+</article>
+<article><h4>🦋 About LaikaMagic</h4>
+<div><b>💡 What it is for</b><br>Tells you the app’s name, purpose and version.</div>
+<div><b>👉 What to do</b><br>Tap <b>🦋 About LaikaMagic</b>.</div>
+<div><b>💰 Example</b><br>You will read “Save Smart • Pay Debt • Reach Goals”. That covers both your Ksh 36,500 target and your Ksh 800 debt.</div>
+<div><b>✨ What happens</b><br>A small box opens with the details.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Looking for help here. Help is in <b>❓ Help &amp; Support</b>.</div>
+</article>
+<article><h4>🏦 Paybill <span class=soon>Not working yet</span></h4>
+<div><b>💡 What it is for</b><br>Meant to keep the Paybill and account number where you save.</div>
+<div><b>👉 What to do</b><br>Save your Paybill in your phone contacts or on paper for now.</div>
+<div><b>💰 Example</b><br>When you send Ksh 80, type the Paybill in M-PESA yourself.</div>
+<div><b>✨ What happens</b><br>You can type in the boxes, but <b>Save Paybill</b> does nothing and the numbers are not kept.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Thinking money will be sent by itself. This app never sends money.</div>
+</article>
+<article><h4>🚪 Log Out</h4>
+<div><b>💡 What it is for</b><br>Closes your account so that others cannot open it easily.</div>
+<div><b>👉 What to do</b><ol><li>Scroll to the bottom of Settings.</li><li>Tap <b>Log Out</b>.</li></ol></div>
+<div><b>💰 Example</b><br>You have Ksh 240 saved. Log out, sign in again, and it is still Ksh 240.</div>
+<div><b>✨ What happens</b><br>You go back to the Sign In page. Your account, target, golden days and debts stay.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Logging out before copying your notes and receipts. Those are cleared. Clearing your browser data removes everything.</div>
+</article>
+</details>
+<details><summary><span>7. ❓ Help and Support</span></summary>
+<article><h4>📖 This guide</h4>
+<div><b>💡 What it is for</b><br>Teaches you every part of Laika Magic.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>⚙️ Settings</b>, then <b>❓ Help &amp; Support</b>.</li><li>Tap a part to open it.</li><li>Tap its title again to close it.</li></ol></div>
+<div><b>💰 Example</b><br>Want to plan Ksh 6,000 in 30 days? Open part 3.</div>
+<div><b>✨ What happens</b><br>Only the part you tap opens, so you can learn slowly.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Trying to read it all in one day. Start with parts 2, 3 and 5.</div>
+</article>
+<article><h4>⚡ Quick answers</h4>
+<div><b>💡 What it is for</b><br>Two short reminders below this guide.</div>
+<div><b>👉 What to do</b><ol><li>Scroll down past part 8.</li><li>Read “Tick day?” and “Set target?”.</li></ol></div>
+<div><b>💰 Example</b><br>Forgot how to tick your Ksh 80? The first answer tells you.</div>
+<div><b>✨ What happens</b><br>Nothing to tap, just read.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Forgetting the word “Confirmed” in your M-PESA message.</div>
+</article>
+<article><h4>✉️ Write your problem <span class=soon>Not working yet</span></h4>
+<div><b>💡 What it is for</b><br>Meant for sending a message to the support team.</div>
+<div><b>👉 What to do</b><br>Look for your answer in this guide for now.</div>
+<div><b>💰 Example</b><br>“I ticked Ksh 80 twice”. The answer is in part 8.</div>
+<div><b>✨ What happens</b><br>You can type, but <b>Send</b> does nothing. Your message does not reach anybody.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Waiting for a reply, or typing your password or M-PESA PIN here.</div>
+</article>
+</details>
+<details><summary><span>8. 🔁 How to change or restart a target</span></summary>
+<article><h4>📓 Before you change anything</h4>
+<div><b>💡 What it is for</b><br>Protects your record, because a new target starts from zero.</div>
+<div><b>👉 What to do</b><ol><li>Look at the line under the calendar.</li><li>Write down your days and amount on paper.</li></ol></div>
+<div><b>💰 Example</b><br>Write “3 days, Ksh 240”.</div>
+<div><b>✨ What happens</b><br>You have your own record, even after the app starts again.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Skipping this step. There is no way to bring back the old golden days.</div>
+</article>
+<article><h4>✏️ Change your target</h4>
+<div><b>💡 What it is for</b><br>Gives you a new amount or a new number of days.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🎯 Set Target</b>.</li><li>Type the new amount and days.</li><li>Check for <b>✅ Perfect</b>.</li><li>Tap <b>Save My Target</b>, then <b>OK</b>.</li></ol></div>
+<div><b>💰 Example</b><br>You had Ksh 36,500. You already saved Ksh 240, so type <b>36260</b> to save only what is left.</div>
+<div><b>✨ What happens</b><br>You get new daily amounts, and progress goes back to 0%.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Expecting your old Ksh 240 to move to the new target. It does not, so take it away from the new amount as in the example.</div>
+</article>
+<article><h4>🔄 Restart the same target</h4>
+<div><b>💡 What it is for</b><br>Clears all golden days and begins again. It also helps if you ticked a day by mistake.</div>
+<div><b>👉 What to do</b><ol><li>Tap <b>🎯 Set Target</b>.</li><li>Do not change the numbers.</li><li>Tap <b>Save My Target</b>, then <b>OK</b>.</li></ol></div>
+<div><b>💰 Example</b><br>You ticked Ksh 80 twice. Restart, then tick your true days again.</div>
+<div><b>✨ What happens</b><br>The calendar is clean and shows Ksh 0 saved of Ksh 36,500.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Restarting because of one missed day. Just continue with the next box!</div>
+</article>
+<article><h4>🌱 Record one saving straight away</h4>
+<div><b>💡 What it is for</b><br>Makes your fresh start stay.</div>
+<div><b>👉 What to do</b><ol><li>Save your new or restarted target.</li><li>Before you close the app, record your first saving with its M-PESA message.</li></ol></div>
+<div><b>💰 Example</b><br>New target of Ksh 6,000 in 30 days? Record the first day, <b>Ksh 163</b>, now.</div>
+<div><b>✨ What happens</b><br>The app remembers your new start the next time you open it.</div>
+<div class=avoid><b>⚠️ Avoid this mistake</b><br>Closing the app before recording anything. The old golden days can come back. If they do, restart again and record one saving.</div>
+</article>
+</details>
+<p>Hongera for starting! 🎉 Small coins, big magic.</p></section>
+<p><b>Tick day?</b> Tap day, paste M-PESA Confirmed.</p>
+<p><b>Set target?</b> Tap +, Auto Calculate.</p>
+<textarea placeholder="Write your problem"></textarea><button onclick=alert("Support message saved")>Send</button></div>
+
+<div class=menu onclick=drop("d7")>🦋 About LaikaMagic ›</div>
+<div class=drop id=d7><p><b>🦋 LaikaMagic</b><br>Save Smart • Pay Debt • Reach Goals<br>Version 1.0.0</p></div>
+
+<h3>Paybill</h3><input id=pb placeholder=Paybill><input id=ac placeholder=Account>
+<button onclick=alert("Paybill saved")>Save Paybill</button>
+<button class=ghost style=color:red onclick=location.reload()>Log Out</button></div></div>
+
+<div class=modal id=targetModal><div class=box><h3>Set My Target 🦋</h3>
+<input id=cGoal value="My 2027 Goal"><label>Target Amount</label><input id=cT type=number oninput=calc()>
+<label>Days</label><input id=cDays type=number oninput=calc()><input id=cDate type=date value=2027-12-31>
+<div class="card blue"><h3>✨ Daily Calculator</h3><p>Average<br><b id=avgText></b></p>
+<p>✅ Least</p><input id=cMin type=number oninput=calc(1)><p>📈 Highest</p><input id=cMax type=number oninput=calc(1)>
+<p id=calcText></p><button class=ghost onclick=autoCalc()>✨ Auto Calculate</button></div>
+<button onclick=saveTarget()>Save My Target</button><button class=ghost onclick=targetModal.style.display="none">Cancel</button></div></div>
+
+<div class=modal id=amazing><div class=box style=text-align:center><div style=font-size:70px>🦋</div>
+<h2>You are Doing Amazing!</h2><p id=amazingText></p>
+<button onclick=amazing.style.display="none";go("calSection")>Keep Saving</button>
+<button class=ghost onclick=amazing.style.display="none">Maybe Later</button></div></div>
+
+<div class=nav id=nav><button onclick="settingsSection.style.display='none';window.scrollTo(0,0)">🏠<br>Home</button>
+<button onclick=go("calSection")>📊<br>Progress</button><button class=plus onclick=openTarget()>+</button>
+<button onclick=go("debtSection")>💳<br>Debts</button>
+<button onclick="settingsSection.style.display='block';go('settingsSection')">⚙️<br>Settings</button></div>
+
+<script>
+function $(i){return document.getElementById(i)}
+function go(id){$(id).scrollIntoView({behavior:"smooth"})}
+function drop(id){var e=$(id);e.style.display=e.style.display=="block"?"none":"block"}
+var bal=false,mi=0,notifOn=true,cur="Ksh",rate=1,savedUser=null;
+function fmt(v){return cur+" "+Math.round(v*rate).toLocaleString()}
+var msgs=["You are Doing Amazing","Your dream is valid","Small coins big magic"];
+function pop(t){if(!notifOn&&!t)return;var p=$("popup");p.innerHTML=t||msgs[mi++%3];p.className="show";setTimeout(function(){p.className=""},4000)}
+setInterval(pop,15000);
+function setNotif(){notifOn=$("notifCheck").checked;$("notifState").innerHTML=notifOn?"☑️":"⬜";pop(notifOn?"Notifications ON":"Notifications OFF")}
+function setDark(){var on=$("darkCheck").checked;document.body.className=on?"":"light";$("darkState").innerHTML=on?"☑️":"⬜";pop(on?"Dark Mode":"Light Mode")}
+function setLang(){var sw=$("langSel").value=="sw";$("langState").innerHTML=sw?"Kiswahili":"English";
+$("goodText").innerHTML=sw?"Habari za asubuhi,":"Good morning,";$("balText").innerHTML=sw?"SALIO LOTE":"TOTAL BALANCE";
+$("keepText").innerHTML=sw?"Endelea, unafanya vizuri!":"Keep going, you are doing great!";
+$("targetLabel").innerHTML=sw?"🚩 LENGO LANGU":"🚩 MY TARGET";pop(sw?"Kiswahili":"English")}
+function setCurr(){var p=$("currSel").value.split("|");cur=p[0];rate=+p[1];
+$("currState").innerHTML=$("currSel").options[$("currSel").selectedIndex].text;gen();renderCal();dash();renderDebts()}
+function changePass(){if($("oldPass").value!=savedUser.pass)return alert("Old password wrong");
+if($("newPass").value.length<4)return alert("At least 4");savedUser.pass=$("newPass").value;
+try{localStorage.setItem("lmUser",JSON.stringify(savedUser))}catch(e){}alert("Password changed")}
+try{savedUser=JSON.parse(localStorage.getItem("lmUser")||"null")}catch(e){}
+if(savedUser){$("up").style.display="none";$("inn").style.display="block";$("siUser").value=savedUser.email||savedUser.user;$("found").innerHTML="Account found: "+savedUser.name}
+function signUp(){
+if(!$("name").value||!$("phone").value||!$("user").value)return alert("Fill name phone username");
+if(!$("terms").checked)return alert("Agree Terms");
+if($("p1").value.length<4)return alert("Password at least 4");
+if($("p1").value!=$("p2").value)return alert("Passwords do not match");
+savedUser={name:$("name").value,phone:$("phone").value,email:$("email").value,user:$("user").value,pass:$("p1").value};
+try{localStorage.setItem("lmUser",JSON.stringify(savedUser))}catch(e){}
+alert("Account created. Sign In now");$("up").style.display="none";$("inn").style.display="block";$("siUser").value=savedUser.email||savedUser.user}
+function signIn(){
+if(!savedUser)return alert("Sign Up first");var id=$("siUser").value;
+if(id!=savedUser.user&&id!=savedUser.phone&&id!=savedUser.email)return alert("Account not found");
+if($("siPass").value!=savedUser.pass)return alert("Wrong password");
+$("auth").style.display="none";$("app").style.display="block";$("nav").style.display="grid";
+$("hello").innerHTML=savedUser.name;$("setName").innerHTML=savedUser.name;$("setEmail").innerHTML=savedUser.email||"";
+gen();renderCal();dash();renderDebts();$("amazing").style.display="block"}
+var cfg={goal:"My 2027 Goal",target:500000,min:1000,max:1750,days:364,date:"2027-12-31"};
+try{var c=JSON.parse(localStorage.getItem("lmCfg3")||"null");if(c)cfg=c}catch(e){}
+if(cfg.target<cfg.min*cfg.days||cfg.target>cfg.max*cfg.days)cfg={goal:"My 2027 Goal",target:500000,min:1000,max:1750,days:364,date:"2027-12-31"};
+var amounts=[],ticked=[];try{ticked=JSON.parse(localStorage.getItem("lmTick")||"[]")}catch(e){}
+function gen(){amounts=[];var seed=2027;
+for(var i=0;i<cfg.days;i++){seed=(seed*9301+49297)%233280;amounts.push(cfg.min+Math.pow(seed/233280,2)*(cfg.max-cfg.min))}
+var raw=amounts.reduce(function(a,b){return a+b},0);
+amounts=amounts.map(function(v){return Math.max(cfg.min,Math.min(cfg.max,Math.round(v*cfg.target/raw)))});
+var diff=cfg.target-amounts.reduce(function(a,b){return a+b},0);
+for(var k=0;k<30000&&diff;k++){var s=diff>0?1:-1,idx=k%cfg.days;if(amounts[idx]+s>=cfg.min&&amounts[idx]+s<=cfg.max){amounts[idx]+=s;diff-=s}}
+$("targetText").innerHTML=fmt(cfg.target);$("targetDate").innerHTML=cfg.goal+" | "+cfg.date;
+$("dailyAmt").innerHTML=fmt(amounts[0]);$("dailyInfo").innerHTML="Least "+fmt(cfg.min)+" • Average "+fmt(cfg.target/cfg.days)+" • Highest "+fmt(cfg.max);
+$("daysText").innerHTML=cfg.days+" DAYS"}
+function autoCalc(){var t=+$("cT").value,d=+$("cDays").value;if(!t||!d)return;
+$("cMin").value=Math.max(1,Math.floor(t/d*0.7));$("cMax").value=Math.ceil(t/d*1.3);calc(1)}
+function calc(keep){var t=+$("cT").value,d=+$("cDays").value;if(!t||!d)return;if(!keep)autoCalc();
+var mn=+$("cMin").value,mx=+$("cMax").value;$("avgText").innerHTML=fmt(t/d)+" per day";
+$("calcText").innerHTML="Range "+fmt(mn)+" - "+fmt(mx)+"<br>"+(t>=mn*d&&t<=mx*d?"✅ Perfect":"❌ Adjust")}
+function dash(){var saved=0;ticked.forEach(function(i){saved+=amounts[i]||0});var pct=saved/cfg.target*100;
+$("bal").innerHTML=bal?fmt(saved):cur+" ••••••";$("pct").innerHTML=pct.toFixed(0)+"%";
+$("savedText").innerHTML=fmt(saved)+" saved of "+fmt(cfg.target);$("fill").style.width=pct+"%";
+$("calSummary").innerHTML=ticked.length+" days saved "+fmt(saved);
+$("amazingText").innerHTML=fmt(saved)+" saved. Keep shining!"}
+function renderCal(){var m=+$("month").value;$("cal").innerHTML="";
+amounts.forEach(function(amt,idx){var d=new Date(2027,0,1);d.setDate(d.getDate()+idx);if(d.getMonth()!=m)return;
+var div=document.createElement("div");div.className="day"+(ticked.includes(idx)?" done":"");
+div.innerHTML=d.getDate()+"<br>"+Math.round(amt*rate)+(ticked.includes(idx)?"<br>✓":"");
+div.onclick=function(){var msg=prompt("Paste M-PESA Confirmed for "+fmt(amt));
+if(!msg||!/confirmed/i.test(msg))return alert("No message no tick");
+ticked.push(idx);try{localStorage.setItem("lmTick",JSON.stringify(ticked))}catch(e){}
+$("receipts").innerHTML+="Day "+(idx+1)+" "+msg+"<br>";renderCal();dash()};
+$("cal").appendChild(div)})}
+function openTarget(){$("cGoal").value=cfg.goal;$("cT").value=cfg.target;$("cMin").value=cfg.min;
+$("cMax").value=cfg.max;$("cDays").value=cfg.days;$("targetModal").style.display="block";calc(1)}
+function saveTarget(){cfg={goal:$("cGoal").value,target:+$("cT").value,min:+$("cMin").value,max:+$("cMax").value,days:+$("cDays").value,date:$("cDate").value};
+if(cfg.target<cfg.min*cfg.days||cfg.target>cfg.max*cfg.days)return alert("Tap Auto Calculate");
+try{localStorage.setItem("lmCfg3",JSON.stringify(cfg))}catch(e){}
+ticked=[];gen();renderCal();dash();$("targetModal").style.display="none";alert("Saved")}
+var debts=[{name:"Mama Mboga",note:"Stock loan",amount:5000,paid:false},{name:"Brian Otieno",note:"Rent Balance",amount:15000,paid:false},
+{name:"SACCO Loan",note:"Monthly",amount:12000,paid:false},{name:"Cousin Faith",note:"Personal loan",amount:6500,paid:false}];
+try{var d=JSON.parse(localStorage.getItem("lmDebts2")||"null");if(d)debts=d}catch(e){}
+function saveDebts(){try{localStorage.setItem("lmDebts2",JSON.stringify(debts))}catch(e){}}
+function addDebt(){if(!$("dName").value||!$("dAmt").value)return alert("Name and amount");
+debts.push({name:$("dName").value,note:$("dNote").value,amount:+$("dAmt").value,paid:false});saveDebts();renderDebts();$("debtForm").style.display="none"}
+function payDebt(i){debts[i].paid=true;saveDebts();renderDebts()}
+function deleteDebt(i){if(!confirm("Delete "+debts[i].name+" for good?"))return;debts.splice(i,1);saveDebts();renderDebts()}
+function payAll(){debts.forEach(function(d){d.paid=true});saveDebts();renderDebts()}
+function renderDebts(){var total=0,count=0,h="";
+debts.forEach(function(d,i){if(!d.paid){total+=d.amount;count++}
+h+="<div class=debt><div class=circle>"+d.name.charAt(0)+"</div><div style=flex:1><b>"+d.name+"</b><br><span class=small>"+d.note+"</span></div><div>"+fmt(d.amount)+"<br>"+(d.paid?"PAID":"<button class=ghost onclick=payDebt("+i+")>Pay</button>")+"<button class=danger onclick=deleteDebt("+i+")>🗑️ Delete</button></div></div>"});
+$("debtList").innerHTML=h||"No debts";$("debtTotal").innerHTML=fmt(total);$("debtCount").innerHTML=count+" active debts"}
+function addNote(){$("notes").innerHTML+="<div class=debt>"+$("note").value+"</div>";$("note").value=""}
+function setSize(s){document.body.style.fontSize=s+"px"}
+function setFont(f){document.body.style.fontFamily=f}
+gen();renderCal();renderDebts();dash();
+</script></body></html>
